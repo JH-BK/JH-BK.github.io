@@ -1,0 +1,105 @@
+// Builds the four catalog posters (2:3 portrait) from each game's store art.
+// Each poster is laid out in HTML/CSS, rendered by headless Chrome, then encoded to WebP with cwebp.
+// Usage: node tools/make_posters.mjs [--keep-png]
+// Source art lives in the sibling game repositories (SRC_ROOT, default ~/Source); Proto Dice has no
+// store/ folder, so it uses tools/src/proto-dice-title.jpg (see capture_proto_dice.mjs).
+import { launch } from './chrome.mjs';
+import { writeFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const SRC = process.env.SRC_ROOT || join(homedir(), 'Source');
+const OUT = join(ROOT, 'posters');
+const W = 800, H = 1200; // output pixels (2:3)
+const keepPng = process.argv.includes('--keep-png');
+
+// crop: a 2:3 window in source pixels (x, y, width); height is width * 1.5.
+const POSTERS = [
+  {
+    slug: 'proto-dice', no: '01', title: 'PROTO DICE', tag: '주사위를 던져 막는 로그라이크',
+    accent: '#ff5ccf', tint: '#120a24',
+    src: join(ROOT, 'tools/src/proto-dice-title.jpg'), size: [1030, 2288],
+    crop: { x: 40, y: 330, w: 950 },
+  },
+  {
+    slug: 'broadside', no: '02', title: 'BROADSIDE', tag: '바람을 읽는 턴제 범선 로그라이트',
+    accent: '#f2c14e', tint: '#06222c',
+    src: join(SRC, 'projects/broadside/store/mock-a3-signal.png'), size: [1080, 1920],
+    crop: { x: 40, y: 200, w: 1000 },
+  },
+  {
+    slug: 'ieumsae', no: '03', title: 'IEUMSAE', native: '이음새', tag: '빛의 도시를 잇는 헥스 퍼즐',
+    accent: '#7fd8ff', tint: '#05060f',
+    src: join(SRC, 'projects/ieumsae/store/en-US/1-title.png'), size: [1080, 1920],
+    crop: { x: 130, y: 150, w: 820 },
+  },
+  {
+    slug: 'zanshin', no: '04', title: 'ZANSHIN', native: '殘心', tag: '한 번에 베는 검술 대결',
+    accent: '#d8402f', tint: '#08080a',
+    src: join(SRC, 'zanshin/store/screenshots/s3_raise.png'), size: [1080, 1920],
+    crop: { x: 40, y: 250, w: 1000 },
+  },
+];
+
+function html(p) {
+  const s = W / p.crop.w; // source px -> poster px
+  const img = `width:${p.size[0] * s}px;height:${p.size[1] * s}px;left:${-p.crop.x * s}px;top:${-p.crop.y * s}px`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: ${p.tint}; }
+  .art { position: absolute; ${img}; }
+  .grade { position: absolute; inset: 0;
+    background:
+      linear-gradient(to bottom, ${p.tint}cc 0%, ${p.tint}00 14%),
+      linear-gradient(to top, ${p.tint} 0%, ${p.tint}f2 17%, ${p.tint}a6 29%, ${p.tint}00 46%); }
+  .frame { position: absolute; inset: 26px; border: 1.5px solid rgba(255,255,255,.34); }
+  .top { position: absolute; top: 50px; left: 56px; right: 56px; display: flex; justify-content: space-between;
+    font: 600 21px/1 "Avenir Next", "Helvetica Neue", sans-serif; letter-spacing: .32em; color: rgba(255,255,255,.78); }
+  .top b { color: ${p.accent}; font-weight: 700; }
+  .bottom { position: absolute; left: 56px; right: 56px; bottom: 62px; color: #fff; }
+  h1 { font: 700 ${p.title.length > 8 ? 84 : 96}px/0.95 "Avenir Next Condensed", "Avenir Next", sans-serif;
+    letter-spacing: .05em; text-shadow: 0 4px 24px rgba(0,0,0,.55); white-space: nowrap; }
+  h1 small { font: 500 40px/1 "Apple SD Gothic Neo", "Hiragino Mincho ProN", serif; letter-spacing: .1em;
+    color: rgba(255,255,255,.72); margin-left: 18px; vertical-align: 10px; }
+  .rule { width: 84px; height: 4px; background: ${p.accent}; margin: 26px 0 22px; border-radius: 2px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  .tag { font: 600 31px/1.25 "Apple SD Gothic Neo", sans-serif; color: rgba(255,255,255,.9); letter-spacing: -.01em; }
+  .play { flex: none; font: 700 20px/1 "Avenir Next", sans-serif; letter-spacing: .26em; color: ${p.accent};
+    border: 1.5px solid ${p.accent}; padding: 12px 14px 11px 18px; border-radius: 3px; }
+  </style></head><body>
+  <img class="art" src="file://${p.src}">
+  <div class="grade"></div>
+  <div class="frame"></div>
+  <div class="top"><span><b>${p.no}</b> / 04</span><span>WEB</span></div>
+  <div class="bottom">
+    <h1>${p.title}${p.native ? `<small>${p.native}</small>` : ''}</h1>
+    <div class="rule"></div>
+    <div class="row"><div class="tag">${p.tag}</div><div class="play">PLAY</div></div>
+  </div>
+  </body></html>`;
+}
+
+mkdirSync(OUT, { recursive: true });
+const tmpDir = join(ROOT, 'tools/.tmp');
+mkdirSync(tmpDir, { recursive: true });
+const c = await launch();
+try {
+  await c.viewport(W, H);
+  for (const p of POSTERS) {
+    const page = join(tmpDir, `${p.slug}.html`);
+    writeFileSync(page, html(p));
+    await c.goto(`file://${page}`);
+    await c.eval('document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode())))');
+    const png = join(keepPng ? OUT : tmpDir, `${p.slug}.png`);
+    writeFileSync(png, await c.shot('png'));
+    const webp = join(OUT, `${p.slug}.webp`);
+    execFileSync('cwebp', ['-quiet', '-q', '80', '-m', '6', '-sharp_yuv', png, '-o', webp]);
+    console.log(`${p.slug}.webp  ${(statSync(webp).size / 1024).toFixed(0)} KB`);
+  }
+} finally {
+  await c.close();
+  rmSync(tmpDir, { recursive: true, force: true });
+}
