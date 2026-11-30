@@ -40,7 +40,7 @@
   cards.forEach((c, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.setAttribute('aria-label', `${i + 1}. ${c.querySelector('img').alt.split(':')[0]}`);
+    b.setAttribute('aria-label', `${i + 1}. ${c.querySelector('img').alt}`);
     b.addEventListener('click', () => go(i));
     pager.append(b);
   });

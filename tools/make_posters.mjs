@@ -2,7 +2,8 @@
 // Each poster is laid out in HTML/CSS, rendered by headless Chrome, then encoded to WebP with cwebp.
 // Usage: node tools/make_posters.mjs [--keep-png]
 // Source art lives in the sibling game repositories (SRC_ROOT, default ~/Source); Proto Dice has no
-// store/ folder, so it uses a battle frame, tools/src/proto-dice-play.jpg (see capture_proto_dice.mjs).
+// store/ folder, so it uses a battle frame, tools/src/proto-dice-play.jpg (see capture_proto_dice.mjs);
+// Ieumsae uses a city frame rendered by the game itself, tools/src/ieumsae-city.jpg (see ieumsae_city.gd).
 import { launch } from './chrome.mjs';
 import { writeFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -19,25 +20,25 @@ const keepPng = process.argv.includes('--keep-png');
 // crop: a 2:3 window in source pixels (x, y, width); height is width * 1.5.
 const POSTERS = [
   {
-    slug: 'proto-dice', no: '01', title: 'PROTO DICE', tag: '주사위를 던져 막는 로그라이크',
+    slug: 'proto-dice', no: '01', title: 'PROTO DICE',
     accent: '#ff5ccf', tint: '#120a24',
     src: join(ROOT, 'tools/src/proto-dice-play.jpg'), size: [1030, 2288],
     crop: { x: 15, y: 290, w: 1000 },
   },
   {
-    slug: 'broadside', no: '02', title: 'BROADSIDE', tag: '바람을 읽는 턴제 범선 로그라이트',
+    slug: 'broadside', no: '02', title: 'BROADSIDE',
     accent: '#f2c14e', tint: '#06222c',
     src: join(SRC, 'projects/broadside/store/mock-a3-signal.png'), size: [1080, 1920],
-    crop: { x: 40, y: 200, w: 1000 },
+    crop: { x: 60, y: 160, w: 960 },
   },
   {
-    slug: 'ieumsae', no: '03', title: 'IEUMSAE', native: '이음새', tag: '빛의 도시를 잇는 헥스 퍼즐',
+    slug: 'ieumsae', no: '03', title: 'IEUMSAE', native: '이음새',
     accent: '#7fd8ff', tint: '#05060f',
-    src: join(SRC, 'projects/ieumsae/store/en-US/1-title.png'), size: [1080, 1920],
-    crop: { x: 130, y: 150, w: 820 },
+    src: join(ROOT, 'tools/src/ieumsae-city.jpg'), size: [1080, 1920],
+    crop: { x: 40, y: 420, w: 1000 },
   },
   {
-    slug: 'zanshin', no: '04', title: 'ZANSHIN', native: '殘心', tag: '한 번에 베는 검술 대결',
+    slug: 'zanshin', no: '04', title: 'ZANSHIN', native: '殘心',
     accent: '#d8402f', tint: '#08080a',
     src: join(SRC, 'zanshin/store/screenshots/s3_raise.png'), size: [1080, 1920],
     crop: { x: 40, y: 250, w: 1000 },
@@ -54,7 +55,7 @@ function html(p) {
   .grade { position: absolute; inset: 0;
     background:
       linear-gradient(to bottom, ${p.tint}cc 0%, ${p.tint}00 14%),
-      linear-gradient(to top, ${p.tint} 0%, ${p.tint}f2 17%, ${p.tint}a6 29%, ${p.tint}00 46%); }
+      linear-gradient(to top, ${p.tint} 0%, ${p.tint}e6 13%, ${p.tint}8c 23%, ${p.tint}00 38%); }
   .frame { position: absolute; inset: 26px; border: 1.5px solid rgba(255,255,255,.34); }
   .top { position: absolute; top: 50px; left: 56px; right: 56px; display: flex; justify-content: space-between;
     font: 600 21px/1 "Avenir Next", "Helvetica Neue", sans-serif; letter-spacing: .32em; color: rgba(255,255,255,.78); }
@@ -64,10 +65,9 @@ function html(p) {
     letter-spacing: .05em; text-shadow: 0 4px 24px rgba(0,0,0,.55); white-space: nowrap; }
   h1 small { font: 500 40px/1 "Apple SD Gothic Neo", "Hiragino Mincho ProN", serif; letter-spacing: .1em;
     color: rgba(255,255,255,.72); margin-left: 18px; vertical-align: 10px; }
-  .rule { width: 84px; height: 4px; background: ${p.accent}; margin: 26px 0 22px; border-radius: 2px; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-  .tag { font: 600 31px/1.25 "Apple SD Gothic Neo", sans-serif; color: rgba(255,255,255,.9); letter-spacing: -.01em; }
-  .play { flex: none; font: 700 20px/1 "Avenir Next", sans-serif; letter-spacing: .26em; color: ${p.accent};
+  .rule { width: 84px; height: 4px; background: ${p.accent}; margin-bottom: 24px; border-radius: 2px; }
+  .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .play { flex: none; margin-bottom: 6px; font: 700 20px/1 "Avenir Next", sans-serif; letter-spacing: .26em; color: ${p.accent};
     border: 1.5px solid ${p.accent}; padding: 12px 14px 11px 18px; border-radius: 3px; }
   </style></head><body>
   <img class="art" src="file://${p.src}">
@@ -75,9 +75,8 @@ function html(p) {
   <div class="frame"></div>
   <div class="top"><span><b>${p.no}</b> / 04</span><span>WEB</span></div>
   <div class="bottom">
-    <h1>${p.title}${p.native ? `<small>${p.native}</small>` : ''}</h1>
     <div class="rule"></div>
-    <div class="row"><div class="tag">${p.tag}</div><div class="play">PLAY</div></div>
+    <div class="row"><h1>${p.title}${p.native ? `<small>${p.native}</small>` : ''}</h1><div class="play">PLAY</div></div>
   </div>
   </body></html>`;
 }
