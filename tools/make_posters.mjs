@@ -2,7 +2,7 @@
 // Each poster is laid out in HTML/CSS, rendered by headless Chrome, then encoded to WebP with cwebp.
 // Usage: node tools/make_posters.mjs [--keep-png]
 // Source art lives in the sibling game repositories (SRC_ROOT, default ~/Source); Proto Dice has no
-// store/ folder, so it uses tools/src/proto-dice-title.jpg (see capture_proto_dice.mjs).
+// store/ folder, so it uses a battle frame, tools/src/proto-dice-play.jpg (see capture_proto_dice.mjs).
 import { launch } from './chrome.mjs';
 import { writeFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -21,8 +21,8 @@ const POSTERS = [
   {
     slug: 'proto-dice', no: '01', title: 'PROTO DICE', tag: '주사위를 던져 막는 로그라이크',
     accent: '#ff5ccf', tint: '#120a24',
-    src: join(ROOT, 'tools/src/proto-dice-title.jpg'), size: [1030, 2288],
-    crop: { x: 40, y: 330, w: 950 },
+    src: join(ROOT, 'tools/src/proto-dice-play.jpg'), size: [1030, 2288],
+    crop: { x: 15, y: 290, w: 1000 },
   },
   {
     slug: 'broadside', no: '02', title: 'BROADSIDE', tag: '바람을 읽는 턴제 범선 로그라이트',

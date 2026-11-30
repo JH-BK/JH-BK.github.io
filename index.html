@@ -7,7 +7,6 @@
 <meta name="description" content="브라우저에서 바로 하는 게임 4편: Proto Dice, Broadside, Ieumsae, Zanshin">
 <meta name="theme-color" content="#0d0c11">
 <link rel="icon" href="data:,">
-<link rel="preload" as="image" href="posters/proto-dice.webp" type="image/webp">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,24 +14,19 @@
   <span class="brand">JH-BK</span><span class="dot" aria-hidden="true"></span><span class="sub">게임</span>
 </header>
 
-<main class="stage" id="stage">
-  <div class="book" id="book" tabindex="0" role="region" aria-roledescription="책" aria-label="게임 포스터. 좌우로 넘기고 포스터를 누르면 게임이 열립니다."></div>
+<main class="stage">
+  <ul class="track" id="track" aria-label="게임">
+    <li class="card"><a href="/proto-dice/" draggable="false"><img src="posters/proto-dice.webp" alt="Proto Dice: 주사위를 던져 막는 로그라이크" width="800" height="1200" draggable="false"></a></li>
+    <li class="card"><a href="/broadside-play/" draggable="false"><img src="posters/broadside.webp" alt="Broadside: 바람을 읽는 턴제 범선 로그라이트" width="800" height="1200" draggable="false"></a></li>
+    <li class="card"><a href="/ieumsae-play/" draggable="false"><img src="posters/ieumsae.webp" alt="Ieumsae(이음새): 빛의 도시를 잇는 헥스 퍼즐" width="800" height="1200" draggable="false"></a></li>
+    <li class="card"><a href="/zanshin-play/" draggable="false"><img src="posters/zanshin.webp" alt="Zanshin(殘心): 한 번에 베는 검술 대결" width="800" height="1200" draggable="false"></a></li>
+  </ul>
 </main>
 
 <footer class="foot">
   <nav class="pager" id="pager" aria-label="포스터 고르기"></nav>
-  <div class="play" id="play" aria-live="polite"></div>
-  <p class="hint" id="hint">넘기고, 눌러서 시작</p>
+  <p class="hint" id="hint">눌러서 시작</p>
 </footer>
-
-<noscript>
-  <ul class="fallback">
-    <li><a href="/proto-dice/"><img src="posters/proto-dice.webp" alt="Proto Dice" width="400" height="600"></a></li>
-    <li><a href="/broadside-play/"><img src="posters/broadside.webp" alt="Broadside" width="400" height="600"></a></li>
-    <li><a href="/ieumsae-play/"><img src="posters/ieumsae.webp" alt="Ieumsae" width="400" height="600"></a></li>
-    <li><a href="/zanshin-play/"><img src="posters/zanshin.webp" alt="Zanshin" width="400" height="600"></a></li>
-  </ul>
-</noscript>
-<script src="book.js"></script>
+<script src="catalog.js"></script>
 </body>
 </html>

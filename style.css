@@ -2,16 +2,15 @@
   color-scheme: dark;
   --ink: #ebe8f2;
   --dim: #8e8a9c;
-  --w: 300px;
-  --h: 450px;
+  --pad: 24px;   /* space around the posters */
+  --gap: 16px;   /* space between posters */
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
-  display: flex; flex-direction: column; align-items: center;
+  display: flex; flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(90% 70% at 50% 45%, #22202c 0%, #121118 55%, #0a090d 100%);
+  background: radial-gradient(90% 70% at 50% 45%, #22202c 0%, #121118 55%, #0a090d 100%);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
   -webkit-tap-highlight-color: transparent;
@@ -21,19 +20,19 @@ body {
 /* ---------- header / footer ---------- */
 .top {
   flex: none; height: 56px; padding-top: env(safe-area-inset-top);
-  display: flex; align-items: center; gap: 10px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
   font-size: 13px; letter-spacing: .28em; color: var(--dim);
 }
 .top .brand { color: var(--ink); font-weight: 700; }
 .top .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--dim); }
 
 .foot {
-  flex: none; min-height: 104px; padding: 4px 16px calc(14px + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  flex: none; padding: 4px 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
 }
-.pager { display: flex; gap: 6px; }
+.pager { display: none; gap: 4px; }
 .pager button {
-  width: 34px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer;
+  width: 34px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer;
   display: grid; place-items: center;
 }
 .pager button::before {
@@ -42,129 +41,63 @@ body {
 }
 .pager button[aria-current="true"]::before { width: 26px; background: var(--ink); }
 .pager button:focus-visible { outline: 2px solid #8fb8ff; outline-offset: 2px; border-radius: 4px; }
-
-.play { display: flex; gap: 10px; min-height: 36px; }
-.play a {
-  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px;
-  border-radius: 18px; border: 1px solid #3b3846; background: #1a1921;
-  color: var(--ink); text-decoration: none; font-size: 14px; letter-spacing: .02em;
-  transition: border-color .2s, background .2s;
-}
-.play a::before { content: ""; border-left: 8px solid var(--accent, #fff); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
-.play a:hover { border-color: var(--accent, #fff); }
-.play a:focus-visible { outline: 2px solid #8fb8ff; outline-offset: 2px; }
 .hint { margin: 0; font-size: 12px; color: var(--dim); letter-spacing: .08em; }
 
-/* ---------- stage / book ---------- */
-.stage {
-  flex: 1 1 auto; min-height: 0; width: 100%;
-  display: flex; align-items: center; justify-content: center;
+/* ---------- posters ---------- */
+/* The stage is a size container so poster sizes can come from its width and height (cqw/cqh). */
+.stage { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; container-type: size; }
+.track { list-style: none; margin: 0; padding: 0; height: 100%; }
+.card { display: flex; align-items: center; justify-content: center; }
+.card a {
+  display: block; aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden;
+  background: #15141b;
+  box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.06);
+  -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
 }
-.book {
-  position: relative; width: var(--w); height: var(--h);
-  touch-action: pan-y; user-select: none; -webkit-user-select: none;
-  cursor: grab; outline: none;
-}
-.book:focus-visible .cover { box-shadow: 0 0 0 2px #8fb8ff, 0 30px 70px rgba(0,0,0,.6); }
-.book.dragging { cursor: grabbing; }
+.card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card a:focus-visible { outline: 2px solid #8fb8ff; outline-offset: 4px; }
 
-/* the board behind the pages, so it reads as a book */
-.cover {
-  position: absolute; inset: -12px -14px -12px -14px; border-radius: 7px;
-  background: linear-gradient(160deg, #2b2834 0%, #1b1a22 60%, #16151b 100%);
-  box-shadow: 0 30px 70px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.05);
+/* wide screens: all four in one row */
+.track { --layout: row; display: flex; align-items: center; justify-content: center; gap: var(--gap); padding: 0 var(--pad); }
+.track .card a {
+  height: min(100cqh - 2 * var(--pad), (100cqw - 2 * var(--pad) - 3 * var(--gap)) / 4 * 1.5);
+  transition: transform .22s ease, box-shadow .22s ease;
 }
-.single .cover { inset: -10px -12px -10px -16px; }
-
-/* stacked page edges on either side; width is set from the number of pages left there */
-.edge {
-  position: absolute; top: 3px; bottom: 3px; width: 0;
-  background: repeating-linear-gradient(to right, #d8d2c4 0 1px, #a8a294 1px 2px);
-  border-radius: 1px;
-}
-.edge.r { left: 100%; }
-.edge.l { right: 100%; }
-
-.page, .sheet { position: absolute; top: 0; width: var(--pw); height: 100%; }
-.page {
-  background: #15141b center / cover no-repeat;
-  overflow: hidden;
-}
-.sheet { transform-style: preserve-3d; transform: translateZ(0); pointer-events: none; }
-.strip {
-  position: absolute; top: 0; left: 100%; height: 100%; width: var(--sw);
-  transform-style: preserve-3d; transform-origin: 0 50%;
-}
-.sheet > .strip { left: 0; }
-.face {
-  position: absolute; top: 0; bottom: 0; left: 0; right: -1px;
-  background-repeat: no-repeat; background-size: var(--pw) var(--h);
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
-}
-.face.b { transform: rotateY(180deg); }
-.face > i { position: absolute; inset: 0; background: #000; opacity: 0; }
-.face > i + i { background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.9), rgba(255,255,255,0)); }
-
-/* back of a poster sheet (single-page mode) */
-.paper { background-color: #e6e0d2; background-image: linear-gradient(100deg, #ece7da 0%, #d9d2c2 100%); background-size: var(--pw) var(--h); }
-.paper > .ghost {
-  position: absolute; inset: 0; background-repeat: no-repeat; background-size: var(--pw) var(--h);
-  transform: scaleX(-1); opacity: .13; filter: grayscale(.4);
+@media (hover: hover) {
+  .track .card a:hover { transform: translateY(-6px); box-shadow: 0 26px 50px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.14); }
 }
 
-/* shadow the turning sheet throws on the page beneath it */
-.cast { position: absolute; top: 0; height: 100%; width: 0; pointer-events: none; opacity: 0; }
-
-/* fold at the spine */
-.spine {
-  position: absolute; top: 0; height: 100%; pointer-events: none; z-index: 90;
-  background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.28) 40%, rgba(0,0,0,.55) 50%, rgba(0,0,0,.28) 60%, rgba(0,0,0,0) 100%);
+/* tall tablets: two by two */
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) {
+  .track {
+    --layout: grid; display: grid; grid-template-columns: repeat(2, auto); align-content: center; justify-content: center;
+  }
+  .track .card a { height: min((100cqh - 2 * var(--pad) - var(--gap)) / 2, (100cqw - 2 * var(--pad) - var(--gap)) / 2 * 1.5); }
 }
-.single .spine { background: linear-gradient(90deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.18) 40%, rgba(0,0,0,0) 100%); }
 
-/* ---------- printed pages in spread mode ---------- */
-.printed {
-  background: linear-gradient(170deg, #1c1b23 0%, #141319 100%);
-  font-size: calc(var(--pw) * .042);
-  display: flex; flex-direction: column;
-  padding: 11% 10% 9%;
+/* narrow screens: one poster at a time, slid sideways */
+@media (max-aspect-ratio: 1/1) and (max-width: 699px), (max-width: 599px) {
+  .track {
+    --layout: slide; display: flex; gap: 0; padding: 0; justify-content: flex-start;
+    touch-action: pan-y; cursor: grab;
+    transition: transform .25s ease;
+  }
+  .track.dragging { transition: none; cursor: grabbing; }
+  .track .card { flex: 0 0 100%; }
+  .track .card a { height: min(100cqh - 24px, (100cqw - 64px) * 1.5); transition: none; }
+  .track .card a:hover { transform: none; }
+  .pager { display: flex; }
 }
-.printed::after {
-  content: ""; position: absolute; inset: 4.5%; border: 1px solid rgba(255,255,255,.12); pointer-events: none;
-}
-.toc .kicker { font-size: .72em; letter-spacing: .34em; color: var(--dim); }
-.toc h1 { margin: .5em 0 1.4em; font-size: 2.1em; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; }
-.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .3em; }
-.toc button {
-  width: 100%; display: grid; grid-template-columns: 2.4em 1fr; align-items: baseline; text-align: left;
-  padding: .7em .2em; border: 0; border-top: 1px solid rgba(255,255,255,.1); background: none;
-  color: var(--ink); font: inherit; cursor: pointer; border-radius: 0;
-}
-.toc button:hover .t, .toc button:focus-visible .t { color: var(--accent); }
-.toc button:focus-visible { outline: 2px solid #8fb8ff; outline-offset: 2px; }
-.toc .n { font-size: .8em; color: var(--accent); font-weight: 700; letter-spacing: .1em; }
-.toc .t { font-size: 1.25em; font-weight: 700; transition: color .2s; }
-.toc .t small { font-size: .7em; font-weight: 500; color: var(--dim); margin-left: .45em; }
-.toc .g { grid-column: 2; font-size: .82em; color: var(--dim); margin-top: .25em; }
-.toc .more { margin-top: auto; font-size: .78em; color: var(--dim); letter-spacing: .06em; }
 
-.back { align-items: center; justify-content: center; text-align: center; gap: .8em; }
-.back .mark { font-size: 1.6em; font-weight: 700; letter-spacing: .4em; padding-left: .4em; }
-.back .url { font-size: .8em; color: var(--dim); letter-spacing: .12em; }
-
-/* small press feedback before leaving for a game */
-.book.opening { transition: transform .18s ease-out, opacity .18s; transform: scale(.985); opacity: .75; }
-
-.fallback { list-style: none; padding: 16px; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; overflow: auto; width: 100%; }
-.fallback img { width: 100%; height: auto; display: block; border-radius: 4px; }
-
-@media (max-height: 560px) {
-  .top { height: 40px; }
-  .foot { min-height: 72px; gap: 6px; }
-  .hint { display: none; }
-}
-/* phone held sideways: give the book the height */
+/* phone held sideways: give the posters the height */
 @media (max-height: 460px) {
-  .top { display: none; }
-  .foot { flex-direction: row; min-height: 0; padding-top: 2px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); gap: 18px; }
+  .top { height: 36px; }
+  .hint { display: none; }
+  .foot { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  :root { --pad: 12px; --gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track, .track .card a { transition: none !important; }
+  .track .card a:hover { transform: none; }
 }

@@ -1,7 +1,8 @@
 // Screenshots and input checks for the catalog page in headless Chrome.
 // Usage: node tools/shoot.mjs [outdir]   (default: shots/)
-// Phone 390x844 (touch) and desktop 1440x900 (mouse, keyboard): rest, mid-flip, after flip,
-// plus checks that a tap opens a game and that the end of a drag does not.
+// Phone 390x844 (touch slider: rest, mid-swipe, after), desktop 1440x900 (all four in a row),
+// 360x640, 844x390 and 1024x1366, plus checks that every layout fits without scrolling, that a tap
+// or click opens the game and that the end of a drag does not.
 import { launch } from './chrome.mjs';
 import { writeFileSync, mkdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -28,9 +29,9 @@ const check = (name, ok, info = '') => { results.push(ok); console.log(`${ok ? '
 const c = await launch();
 // wait for two frames and capture twice: under software GL the first capture after a quiet spell can be an old frame
 const save = async (name) => { await c.eval('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))'); await c.shot(); await c.sleep(60); writeFileSync(join(out, name + '.png'), await c.shot()); console.log('shot', name); };
-const state = () => c.eval('window.__book.state()');
+const state = () => c.eval('window.__catalog.state()');
 const href = () => c.eval('location.href');
-const ready = async () => { await c.goto(url); await c.eval('document.fonts.ready'); await c.sleep(700); };
+const ready = async () => { await c.goto(url); await c.eval('document.fonts.ready'); await c.sleep(500); };
 
 async function touchDrag(x0, y, x1, ms = 320, hold = false) {
   const n = 14;
@@ -38,101 +39,108 @@ async function touchDrag(x0, y, x1, ms = 320, hold = false) {
   for (let i = 1; i <= n; i++) { await c.sleep(ms / n); await c.touch('touchMove', x0 + (x1 - x0) * i / n, y); }
   if (!hold) await c.touch('touchEnd', x1, y);
 }
-async function mouseDrag(x0, y, x1, ms = 320, hold = false) {
+async function mouseDrag(x0, y, x1, ms = 320) {
   const n = 14;
   await c.mouse('mouseMoved', x0, y, 0);
   await c.mouse('mousePressed', x0, y);
   for (let i = 1; i <= n; i++) { await c.sleep(ms / n); await c.mouse('mouseMoved', x0 + (x1 - x0) * i / n, y); }
-  if (!hold) await c.mouse('mouseReleased', x1, y, 0);
+  await c.mouse('mouseReleased', x1, y, 0);
 }
-const bookBox = () => c.eval('(() => { const r = document.getElementById("book").getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; })()');
+const cardBox = (i) => c.eval(`(() => { const r = document.querySelectorAll('.card a')[${i}].getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; })()`);
+
+// every poster that should be visible lies inside the viewport, and nothing scrolls
+async function fits(name, expectVisible) {
+  const r = await c.eval(`(() => {
+    const vw = innerWidth, vh = innerHeight;
+    const boxes = [...document.querySelectorAll('.card a')].map((a) => a.getBoundingClientRect());
+    const inside = boxes.filter((b) => b.left >= -1 && b.top >= -1 && b.right <= vw + 1 && b.bottom <= vh + 1 && b.width > 0);
+    const se = document.scrollingElement;
+    return { inside: inside.length, w: Math.round(boxes[0].width), h: Math.round(boxes[0].height),
+      scroll: se.scrollHeight > vh + 1 || se.scrollWidth > vw + 1 };
+  })()`);
+  check(`${name}: ${expectVisible} poster(s) fully on screen, no scroll`, r.inside === expectVisible && !r.scroll, JSON.stringify(r));
+}
 
 try {
-  // ---------------- phone ----------------
+  // ---------------- phone: slider ----------------
   await c.viewport(390, 844, { mobile: true, scale: 2 });
   await ready();
   let s = await state();
-  check('phone uses single-page mode', s.mode === 'single', JSON.stringify(s));
+  check('phone uses the slider', s.layout === 'slide', JSON.stringify(s));
+  await fits('phone', 1);
   await save('phone-rest');
-  let b = await bookBox();
+  let b = await cardBox(0);
   const midY = b.y + b.h * 0.5;
-  await touchDrag(b.x + b.w * 0.85, midY, b.x + b.w * 0.55, 360, true);
-  await c.sleep(150);
-  await save('phone-midflip');
-  await c.touch('touchMove', b.x + b.w * 0.42, midY);
-  await c.touch('touchEnd', b.x + b.w * 0.42, midY);
-  await c.sleep(900);
-  s = await state();
-  check('phone swipe left turns one page', s.cur === 1, `cur=${s.cur}`);
+  await touchDrag(b.x + b.w * 0.8, midY, b.x + b.w * 0.35, 300, true);
+  await c.sleep(100);
+  await save('phone-midswipe');
+  await c.touch('touchEnd', b.x + b.w * 0.35, midY);
+  await c.sleep(450);
+  check('phone swipe left shows the next poster', (await state()).index === 1);
   check('phone drag end does not navigate', (await href()) === url);
   await save('phone-after');
   await touchDrag(b.x + b.w * 0.2, midY, b.x + b.w * 0.8, 300);
-  await c.sleep(900);
-  check('phone swipe right turns back', (await state()).cur === 0);
-  for (const t of [0.3, 0.62]) { await c.eval(`window.__book.setT(0, ${t})`); await c.sleep(400); await save(`phone-t${t * 100}`); }
-  await ready();
-  b = await bookBox();
-  // tap opens the game
+  await c.sleep(450);
+  check('phone swipe right goes back', (await state()).index === 0);
+  await touchDrag(b.x + b.w * 0.6, midY, b.x + b.w * 0.9, 300); // already at the first poster
+  await c.sleep(450);
+  check('phone swipe past the first poster stays put', (await state()).index === 0);
+  await c.key('ArrowRight', 'ArrowRight', 39);
+  await c.sleep(400);
+  check('ArrowRight moves on', (await state()).index === 1);
+  await c.eval('document.querySelectorAll(".pager button")[3].click()');
+  await c.sleep(400);
+  check('dot button jumps to Zanshin', (await state()).index === 3);
+  await fits('phone at Zanshin', 1);
+  await c.key('ArrowLeft', 'ArrowLeft', 37);
+  await c.sleep(400);
+  check('ArrowLeft goes back', (await state()).index === 2);
+  b = await cardBox(2);
   await c.touch('touchStart', b.x + b.w / 2, midY); await c.sleep(60); await c.touch('touchEnd', b.x + b.w / 2, midY);
   await c.sleep(600);
-  check('phone tap opens Proto Dice', (await href()).endsWith('/proto-dice/'), await href());
+  check('phone tap opens Ieumsae', (await href()).endsWith('/ieumsae-play/'), await href());
 
-  // reduced motion: swipe still changes page, no in-between frames
+  // mouse drag on a narrow window must not end in a click on the poster
+  await c.viewport(390, 844);
+  await ready();
+  b = await cardBox(0);
+  await mouseDrag(b.x + b.w * 0.8, midY, b.x + b.w * 0.3, 300);
+  await c.sleep(450);
+  check('mouse drag slides without opening the game', (await state()).index === 1 && (await href()) === url, await href());
+
+  // reduced motion: no slide animation, swipe still works
+  await c.viewport(390, 844, { mobile: true, scale: 2 });
   await c.reducedMotion(true);
   await ready();
-  b = await bookBox();
-  await touchDrag(b.x + b.w * 0.85, midY, b.x + b.w * 0.45, 300, true);
+  check('reduced motion turns the slide transition off', (await c.eval('getComputedStyle(document.getElementById("track")).transitionDuration')) === '0s');
+  b = await cardBox(0);
+  await touchDrag(b.x + b.w * 0.8, midY, b.x + b.w * 0.3, 300);
   await c.sleep(100);
-  await save('phone-reduced-drag');
-  await c.touch('touchEnd', b.x + b.w * 0.45, midY);
-  await c.sleep(400);
-  check('reduced motion swipe turns page', (await state()).cur === 1);
+  check('reduced motion swipe switches at once', (await state()).index === 1);
   await c.reducedMotion(false);
 
-  // ---------------- desktop ----------------
+  // ---------------- desktop: one row ----------------
   await c.viewport(1440, 900);
   await ready();
   s = await state();
-  check('desktop uses spread mode', s.mode === 'spread', JSON.stringify(s));
-  await save('desktop-rest');
-  b = await bookBox();
-  const dy = b.y + b.h * 0.55;
-  await mouseDrag(b.x + b.w * 0.92, dy, b.x + b.w * 0.6, 360, true);
-  await c.sleep(150);
-  await save('desktop-midflip');
-  for (let i = 1; i <= 4; i++) { await c.sleep(25); await c.mouse('mouseMoved', b.x + b.w * (0.6 - 0.04 * i), dy); }
-  await c.mouse('mouseReleased', b.x + b.w * 0.44, dy, 0);
-  await c.sleep(900);
-  s = await state();
-  check('desktop mouse drag turns one sheet', s.cur === 1, `cur=${s.cur}`);
-  check('desktop drag end does not navigate', (await href()) === url);
-  await save('desktop-after');
-  await c.key('ArrowRight', 'ArrowRight', 39);
-  await c.sleep(150);
-  await save('desktop-key-midflip');
-  await c.sleep(900);
-  check('ArrowRight turns a sheet', (await state()).cur === 2);
-  await save('desktop-end');
-  await c.key('Home', 'Home', 36);
-  await c.sleep(1200);
-  for (const t of [0.25, 0.72]) { await c.eval(`window.__book.setT(0, ${t})`); await c.sleep(400); await save(`desktop-t${t * 100}`); }
-  await ready();
-  await c.key('End', 'End', 35);
-  await c.sleep(1400);
-  await c.key('ArrowLeft', 'ArrowLeft', 37);
-  await c.sleep(900);
-  check('ArrowLeft turns back', (await state()).cur === 1);
-  // click left page of spread 1 = Broadside
-  await c.mouse('mouseMoved', b.x + b.w * 0.25, dy, 0);
-  await c.mouse('mousePressed', b.x + b.w * 0.25, dy);
-  await c.mouse('mouseReleased', b.x + b.w * 0.25, dy, 0);
+  check('desktop shows a row', s.layout === 'row', JSON.stringify(s));
+  await fits('desktop', 4);
+  await save('desktop');
+  b = await cardBox(1);
+  await c.mouse('mouseMoved', b.x + b.w / 2, b.y + b.h / 2, 0);
+  await c.sleep(350);
+  await save('desktop-hover');
+  await c.mouse('mousePressed', b.x + b.w / 2, b.y + b.h / 2);
+  await c.mouse('mouseReleased', b.x + b.w / 2, b.y + b.h / 2, 0);
   await c.sleep(600);
   check('desktop click opens Broadside', (await href()).endsWith('/broadside-play/'), await href());
 
   // ---------------- other sizes ----------------
-  for (const [w, h, name] of [[360, 640, 'phone-small'], [844, 390, 'phone-landscape'], [1024, 1366, 'tablet-portrait']]) {
+  for (const [w, h, name, layout, visible] of [[360, 640, 'phone-small', 'slide', 1], [844, 390, 'phone-landscape', 'row', 4], [1024, 1366, 'tablet-portrait', 'grid', 4]]) {
     await c.viewport(w, h, { mobile: w < 1000, scale: 1 });
     await ready();
+    check(`${name} uses ${layout}`, (await state()).layout === layout);
+    await fits(name, visible);
     await save(name);
   }
 } finally {
