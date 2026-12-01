@@ -35,7 +35,9 @@ function hook() {
   w.addEventListener('error', e => log('e', 'ERROR', e.message, (e.filename || '') + ':' + e.lineno));
   w.addEventListener('unhandledrejection', e => log('e', 'REJECTION', e.reason));
   w.addEventListener('touchstart', () => { touches++; }, { capture: true, passive: true });
-  w.addEventListener('touchend', () => { ends++; log('t', 'touchend', touches + '/' + ends); }, { capture: true, passive: true });
+  // Godot's web build passes Touch.identifier on as the touch index, so print it: a game that only
+  // takes index 0 ignores every touch on a browser whose ids do not start at 0.
+  w.addEventListener('touchend', e => { ends++; log('t', 'touchend', touches + '/' + ends, 'id', [...e.changedTouches].map(t => t.identifier).join(',')); }, { capture: true, passive: true });
   w.addEventListener('pointerup', e => log('t', 'pointerup', e.pointerType, Math.round(e.clientX) + ',' + Math.round(e.clientY)), { capture: true, passive: true });
   const watch = setInterval(() => {
     const c = w.document.querySelector('canvas'); if (!c || c.__w) return; c.__w = true; clearInterval(watch);
