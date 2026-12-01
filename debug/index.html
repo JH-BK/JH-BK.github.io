@@ -1,54 +1,54 @@
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<meta name="robots" content="noindex">
-<title>web game debug</title>
-<style>
-html,body{margin:0;height:100%;background:#000;color:#ddd;font:11px/1.35 ui-monospace,Menlo,monospace}
-#f{position:fixed;inset:0 0 34% 0;width:100%;height:66%;border:0}
-#log{position:fixed;left:0;right:0;bottom:0;height:34%;overflow:auto;padding:4px 6px;box-sizing:border-box;background:#111;border-top:1px solid #444;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text}
-.e{color:#f77}.w{color:#fc6}.t{color:#7cf}
-</style></head><body>
-<iframe id="f"></iframe><div id="log"></div>
-<script>
-// Loads a game page from this site in a frame and prints its console, errors, WebGL and touch events
-// below it, so a phone without a desktop inspector can still show what went wrong.
-// Usage: /debug/?g=proto-dice   (also broadside-play, ieumsae-play, zanshin-play)
-const g = (new URLSearchParams(location.search).get('g') || 'proto-dice').replace(/[^a-z0-9-]/g, '');
-const L = document.getElementById('log'), F = document.getElementById('f'), t0 = performance.now();
-function log(cls, ...a) {
-  const d = document.createElement('div'); d.className = cls;
-  d.textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's ' + a.map(x => {
-    try { return typeof x === 'string' ? x : (x && x.stack) || JSON.stringify(x); } catch (e) { return String(x); }
-  }).join(' ');
-  L.appendChild(d); L.scrollTop = L.scrollHeight;
-}
-log('', 'UA', navigator.userAgent);
-log('', 'screen', screen.width + 'x' + screen.height, 'dpr', devicePixelRatio, 'mem', navigator.deviceMemory || '?');
-let touches = 0, ends = 0;
-function hook() {
-  const w = F.contentWindow; if (!w || w.__hooked) return; w.__hooked = true;
-  for (const [k, c] of [['log', ''], ['info', ''], ['warn', 'w'], ['error', 'e']]) {
-    const o = w.console[k].bind(w.console);
-    w.console[k] = (...a) => { log(c, ...a); o(...a); };
-  }
-  w.addEventListener('error', e => log('e', 'ERROR', e.message, (e.filename || '') + ':' + e.lineno));
-  w.addEventListener('unhandledrejection', e => log('e', 'REJECTION', e.reason));
-  w.addEventListener('touchstart', () => { touches++; }, { capture: true, passive: true });
-  w.addEventListener('touchend', () => { ends++; log('t', 'touchend', touches + '/' + ends); }, { capture: true, passive: true });
-  w.addEventListener('pointerup', e => log('t', 'pointerup', e.pointerType, Math.round(e.clientX) + ',' + Math.round(e.clientY)), { capture: true, passive: true });
-  const watch = setInterval(() => {
-    const c = w.document.querySelector('canvas'); if (!c || c.__w) return; c.__w = true; clearInterval(watch);
-    log('', 'canvas', c.width + 'x' + c.height);
-    c.addEventListener('webglcontextlost', () => log('e', 'WEBGL CONTEXT LOST'));
-    c.addEventListener('webglcontextrestored', () => log('w', 'webgl context restored'));
-    setInterval(() => { if (c.__last !== c.width + 'x' + c.height) { c.__last = c.width + 'x' + c.height; log('', 'canvas', c.__last); } }, 2000);
-  }, 200);
-  // a frame counter: if it stops moving while taps still log, the game loop has frozen
-  let frames = 0; (function tick() { frames++; w.requestAnimationFrame(tick); })();
-  setInterval(() => { log('', 'fps', frames / 5); frames = 0; }, 5000);
-}
-F.addEventListener('load', hook);
-F.src = '/' + g + '/';
-const iv = setInterval(() => { try { hook(); if (F.contentWindow.__hooked) clearInterval(iv); } catch (e) {} }, 50);
-</script></body></html>
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;<!doctype html>
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;<html lang="ko"><head><meta charset="utf-8">
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;<meta name="robots" content="noindex">
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;<title>web game debug</title>
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;<style>
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;html,body{margin:0;height:100%;background:#000;color:#ddd;font:11px/1.35 ui-monospace,Menlo,monospace}
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;#f{position:fixed;inset:0 0 34% 0;width:100%;height:66%;border:0}
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;#log{position:fixed;left:0;right:0;bottom:0;height:34%;overflow:auto;padding:4px 6px;box-sizing:border-box;background:#111;border-top:1px solid #444;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text}
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;.e{color:#f77}.w{color:#fc6}.t{color:#7cf}
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;</style></head><body>
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;<iframe id="f"></iframe><div id="log"></div>
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;<script>
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;// Loads a game page from this site in a frame and prints its console, errors, WebGL and touch events
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;// below it, so a phone without a desktop inspector can still show what went wrong.
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;// Usage: /debug/?g=proto-dice   (also broadside-play, ieumsae-play, zanshin-play)
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;const g = (new URLSearchParams(location.search).get('g') || 'proto-dice').replace(/[^a-z0-9-]/g, '');
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;const L = document.getElementById('log'), F = document.getElementById('f'), t0 = performance.now();
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;function log(cls, ...a) {
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  const d = document.createElement('div'); d.className = cls;
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  d.textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's ' + a.map(x => {
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;    try { return typeof x === 'string' ? x : (x && x.stack) || JSON.stringify(x); } catch (e) { return String(x); }
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  }).join(' ');
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  L.appendChild(d); L.scrollTop = L.scrollHeight;
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;}
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;log('', 'UA', navigator.userAgent);
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;log('', 'screen', screen.width + 'x' + screen.height, 'dpr', devicePixelRatio, 'mem', navigator.deviceMemory || '?');
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;let touches = 0, ends = 0;
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;function hook() {
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  const w = F.contentWindow; if (!w || w.__hooked) return; w.__hooked = true;
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  for (const [k, c] of [['log', ''], ['info', ''], ['warn', 'w'], ['error', 'e']]) {
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;    const o = w.console[k].bind(w.console);
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;    w.console[k] = (...a) => { log(c, ...a); o(...a); };
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  }
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  w.addEventListener('error', e => log('e', 'ERROR', e.message, (e.filename || '') + ':' + e.lineno));
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  w.addEventListener('unhandledrejection', e => log('e', 'REJECTION', e.reason));
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  w.addEventListener('touchstart', () => { touches++; }, { capture: true, passive: true });
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  w.addEventListener('touchend', () => { ends++; log('t', 'touchend', touches + '/' + ends); }, { capture: true, passive: true });
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  w.addEventListener('pointerup', e => log('t', 'pointerup', e.pointerType, Math.round(e.clientX) + ',' + Math.round(e.clientY)), { capture: true, passive: true });
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  const watch = setInterval(() => {
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;    const c = w.document.querySelector('canvas'); if (!c || c.__w) return; c.__w = true; clearInterval(watch);
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;    log('', 'canvas', c.width + 'x' + c.height);
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;    c.addEventListener('webglcontextlost', () => log('e', 'WEBGL CONTEXT LOST'));
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;    c.addEventListener('webglcontextrestored', () => log('w', 'webgl context restored'));
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;    setInterval(() => { if (c.__last !== c.width + 'x' + c.height) { c.__last = c.width + 'x' + c.height; log('', 'canvas', c.__last); } }, 2000);
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  }, 200);
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  // a frame counter: if it stops moving while taps still log, the game loop has frozen
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  let frames = 0; (function tick() { frames++; w.requestAnimationFrame(tick); })();
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;  setInterval(() => { log('', 'fps', frames / 5); frames = 0; }, 5000);
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;}
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;F.addEventListener('load', hook);
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;F.src = '/' + g + '/';
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;const iv = setInterval(() => { try { hook(); if (F.contentWindow.__hooked) clearInterval(iv); } catch (e) {} }, 50);
+const w = F.contentWindow; if (!w || w.__hooked || !w.location.pathname.startsWith('/' + g)) return;</script></body></html>
