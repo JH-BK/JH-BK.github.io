@@ -4,7 +4,7 @@
 // Source art lives in the sibling game repositories (SRC_ROOT, default ~/Source); Proto Dice has no
 // store/ folder, so it uses a battle frame, tools/src/proto-dice-play.jpg (see capture_proto_dice.mjs);
 // Ieumsae uses a city frame rendered by the game itself, tools/src/ieumsae-city.jpg (see ieumsae_city.gd).
-// Mulgil uses a frame of its web page, tools/src/mulgil-flow.jpg: in the mulgil repo,
+// The untitled water simulation (mulgil) uses a frame of its web page, tools/src/mulgil-flow.jpg: in the mulgil repo,
 // VW=540 VH=960 DSF=2 node tools/webshot.mjs "<local url>/?seed=7&demo=5&ff=90&zoom=1.5&clean&shot" <outdir>
 import { launch } from './chrome.mjs';
 import { writeFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
@@ -46,7 +46,7 @@ const POSTERS = [
     crop: { x: 40, y: 250, w: 1000 },
   },
   {
-    slug: 'mulgil', no: '05', title: 'MULGIL', native: '물길',
+    slug: 'mulgil', no: '05', title: 'UNTITLED', native: '이름 미정',
     accent: '#8fe3ff', tint: '#040a18',
     src: join(ROOT, 'tools/src/mulgil-flow.jpg'), size: [1080, 1920],
     crop: { x: 40, y: 380, w: 1000 },
@@ -70,7 +70,7 @@ function html(p) {
     font: 600 21px/1 "Avenir Next", "Helvetica Neue", sans-serif; letter-spacing: .32em; color: rgba(255,255,255,.78); }
   .top b { color: ${p.accent}; font-weight: 700; }
   .bottom { position: absolute; left: 56px; right: 56px; bottom: 62px; color: #fff; }
-  h1 { font: 700 ${p.title.length > 8 ? 84 : 96}px/0.95 "Avenir Next Condensed", "Avenir Next", sans-serif;
+  h1 { font: 700 ${p.title.length > 7 ? 84 : 96}px/0.95 "Avenir Next Condensed", "Avenir Next", sans-serif;
     letter-spacing: .05em; text-shadow: 0 4px 24px rgba(0,0,0,.55); white-space: nowrap; }
   h1 small { font: 500 40px/1 "Apple SD Gothic Neo", "Hiragino Mincho ProN", serif; letter-spacing: .1em;
     color: rgba(255,255,255,.72); margin-left: 18px; vertical-align: 10px; }
