@@ -1,9 +1,11 @@
-// Builds the four catalog posters (2:3 portrait) from each game's store art.
+// Builds the catalog posters (2:3 portrait) from each game's store art.
 // Each poster is laid out in HTML/CSS, rendered by headless Chrome, then encoded to WebP with cwebp.
 // Usage: node tools/make_posters.mjs [--keep-png]
 // Source art lives in the sibling game repositories (SRC_ROOT, default ~/Source); Proto Dice has no
 // store/ folder, so it uses a battle frame, tools/src/proto-dice-play.jpg (see capture_proto_dice.mjs);
 // Ieumsae uses a city frame rendered by the game itself, tools/src/ieumsae-city.jpg (see ieumsae_city.gd).
+// Mulgil uses a frame of its web page, tools/src/mulgil-flow.jpg: in the mulgil repo,
+// VW=540 VH=960 DSF=2 node tools/webshot.mjs "<local url>/?seed=7&demo=5&ff=90&zoom=1.5&clean&shot" <outdir>
 import { launch } from './chrome.mjs';
 import { writeFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -43,7 +45,14 @@ const POSTERS = [
     src: join(SRC, 'zanshin/store/screenshots/s3_raise.png'), size: [1080, 1920],
     crop: { x: 40, y: 250, w: 1000 },
   },
+  {
+    slug: 'mulgil', no: '05', title: 'MULGIL', native: '물길',
+    accent: '#8fe3ff', tint: '#040a18',
+    src: join(ROOT, 'tools/src/mulgil-flow.jpg'), size: [1080, 1920],
+    crop: { x: 40, y: 380, w: 1000 },
+  },
 ];
+const TOTAL = String(POSTERS.length).padStart(2, '0');
 
 function html(p) {
   const s = W / p.crop.w; // source px -> poster px
@@ -73,7 +82,7 @@ function html(p) {
   <img class="art" src="file://${p.src}">
   <div class="grade"></div>
   <div class="frame"></div>
-  <div class="top"><span><b>${p.no}</b> / 04</span><span>WEB</span></div>
+  <div class="top"><span><b>${p.no}</b> / ${TOTAL}</span><span>WEB</span></div>
   <div class="bottom">
     <div class="rule"></div>
     <div class="row"><h1>${p.title}${p.native ? `<small>${p.native}</small>` : ''}</h1><div class="play">PLAY</div></div>

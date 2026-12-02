@@ -57,22 +57,24 @@ body {
 .card img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .card a:focus-visible { outline: 2px solid #8fb8ff; outline-offset: 4px; }
 
-/* wide screens: all four in one row */
+/* wide screens: all five in one row */
 .track { --layout: row; display: flex; align-items: center; justify-content: center; gap: var(--gap); padding: 0 var(--pad); }
 .track .card a {
-  height: min(100cqh - 2 * var(--pad), (100cqw - 2 * var(--pad) - 3 * var(--gap)) / 4 * 1.5);
+  height: min(100cqh - 2 * var(--pad), (100cqw - 2 * var(--pad) - 4 * var(--gap)) / 5 * 1.5);
   transition: transform .22s ease, box-shadow .22s ease;
 }
 @media (hover: hover) {
   .track .card a:hover { transform: translateY(-6px); box-shadow: 0 26px 50px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.14); }
 }
 
-/* tall tablets: two by two */
+/* tall tablets: three on top, two below */
 @media (max-aspect-ratio: 1/1) and (min-width: 700px) {
   .track {
-    --layout: grid; display: grid; grid-template-columns: repeat(2, auto); align-content: center; justify-content: center;
+    --layout: grid; display: grid; grid-template-columns: repeat(6, auto); align-content: center; justify-content: center;
   }
-  .track .card a { height: min((100cqh - 2 * var(--pad) - var(--gap)) / 2, (100cqw - 2 * var(--pad) - var(--gap)) / 2 * 1.5); }
+  .track .card { grid-column: span 2; }
+  .track .card:nth-child(4) { grid-column: 2 / span 2; }
+  .track .card a { height: min((100cqh - 2 * var(--pad) - var(--gap)) / 2, (100cqw - 2 * var(--pad) - 2 * var(--gap)) / 3 * 1.5); }
 }
 
 /* narrow screens: one poster at a time, slid sideways */
