@@ -5,8 +5,8 @@
 // store/ folder, so it uses a battle frame, tools/src/proto-dice-play.jpg (see capture_proto_dice.mjs);
 // Ieumsae uses a city frame rendered by the game itself, tools/src/ieumsae-city.jpg (see ieumsae_city.gd).
 // The untitled water simulation (mulgil) uses a frame of its web page, tools/src/mulgil-flow.jpg: in the mulgil repo,
-// VW=540 VH=960 DSF=2 node tools/webshot.mjs "<local url>/?seed=3&years=40&zoom=1.5&clean&look=natural&shot" <outdir>
-// (wait about 100 s for the 40 years to run before the shot)
+// GPU=1 FILES=1 MOBILE=0 VW=540 VH=960 DSF=2 node tools/webshot.mjs "file://$PWD/index.html?seed=3&years=60&zoom=1.5&clean&look=natural&shot" <outdir>
+// (desktop grid 256; wait about 330 s for the 60 years to run before the shot)
 import { launch } from './chrome.mjs';
 import { writeFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -50,7 +50,7 @@ const POSTERS = [
     slug: 'mulgil', no: '05', title: 'UNTITLED', native: '이름 미정',
     accent: '#a8e08c', tint: '#16291c',
     src: join(ROOT, 'tools/src/mulgil-flow.jpg'), size: [1080, 1920],
-    crop: { x: 40, y: 380, w: 1000 },
+    crop: { x: 40, y: 300, w: 1000 },
   },
 ];
 const TOTAL = String(POSTERS.length).padStart(2, '0');
