@@ -40,7 +40,10 @@ body {
   transition: background .25s, width .25s;
 }
 .pager button[aria-current="true"]::before { width: 26px; background: var(--ink); }
-.pager button.wip::before { background: #34313f; height: 2px; }   /* works in progress: fainter dots */
+/* works in progress: their own group of dots, set apart, short and amber */
+.pager button.wip::before { width: 8px; background: #6b5a3c; }
+.pager button.wip[aria-current="true"]::before { width: 14px; background: #e8c890; }
+.pager button.first-wip { margin-left: 18px; }
 .pager button:focus-visible { outline: 2px solid #8fb8ff; outline-offset: 2px; border-radius: 4px; }
 .hint { margin: 0; font-size: 12px; color: var(--dim); letter-spacing: .08em; }
 
@@ -99,7 +102,13 @@ body {
   .track.dragging { transition: none; cursor: grabbing; }
   .track .card { flex: 0 0 100%; }
   .track .label { display: none; }
-  .track .card.wip a { height: min(100cqh - 24px, (100cqw - 64px) * 1.5); }
+  /* a work in progress says so above its poster (the WIP on the poster is too small to notice) */
+  .track .card { flex-direction: column; gap: 12px; }
+  .track .card.wip::before {
+    content: "작업 중"; flex: none; padding: 5px 14px 5px 18px; border-radius: 999px;
+    font-size: 12px; letter-spacing: .3em; color: #e8c890; border: 1px solid rgba(232,200,144,.45); background: rgba(232,200,144,.08);
+  }
+  .track .card.wip a { height: min(100cqh - 24px - 40px, (100cqw - 64px) * 1.5); }
   .track .card a { height: min(100cqh - 24px, (100cqw - 64px) * 1.5); transition: none; }
   .track .card a:hover { transform: none; }
   .pager { display: flex; }

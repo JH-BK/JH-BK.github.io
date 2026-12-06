@@ -34,7 +34,8 @@
       c.inert = slide && i !== index;
     });
     [...pager.children].forEach((b, i) => b.setAttribute('aria-current', String(i === index)));
-    hint.textContent = slide ? '넘기고, 눌러서 시작' : '눌러서 시작';
+    const wip = cards[index] && cards[index].classList.contains('wip');
+    hint.textContent = slide ? (wip ? '아직 만드는 중인 게임 · 눌러서 해 보기' : '넘기고, 눌러서 시작') : '눌러서 시작';
   }
 
   cards.forEach((c, i) => {
@@ -42,6 +43,7 @@
     b.type = 'button';
     b.setAttribute('aria-label', `${i + 1}. ${c.querySelector('img').alt}`);
     if (c.classList.contains('wip')) b.classList.add('wip');
+    if (c.classList.contains('wip') && !(cards[i - 1] && cards[i - 1].classList.contains('wip'))) b.classList.add('first-wip');
     b.addEventListener('click', () => go(i));
     pager.append(b);
   });
