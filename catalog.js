@@ -7,7 +7,7 @@
   const track = document.getElementById('track');
   const pager = document.getElementById('pager');
   const hint = document.getElementById('hint');
-  const cards = [...track.children];
+  const cards = [...track.children].filter((el) => el.classList.contains('card'));   // (not the 'in progress' label)
   const SLOP = 8; // px a press may wander and still count as a tap
 
   let index = 0;
@@ -41,6 +41,7 @@
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('aria-label', `${i + 1}. ${c.querySelector('img').alt}`);
+    if (c.classList.contains('wip')) b.classList.add('wip');
     b.addEventListener('click', () => go(i));
     pager.append(b);
   });

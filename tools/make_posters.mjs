@@ -22,6 +22,9 @@ const W = 800, H = 1200; // output pixels (2:3)
 const keepPng = process.argv.includes('--keep-png');
 
 // crop: a 2:3 window in source pixels (x, y, width); height is width * 1.5.
+// wip: a game still being made; its poster says WIP where the others have their number, and the
+// catalog shows it in the row of works in progress (the numbers count the finished ones only).
+// pixel: pixel art, scaled without smoothing.
 const POSTERS = [
   {
     slug: 'proto-dice', no: '01', title: 'PROTO DICE',
@@ -49,13 +52,20 @@ const POSTERS = [
   },
   {
     // (no native name: 힌터랜드 only spells the title out)
-    slug: 'mulgil', no: '05', title: 'HINTERLAND',
+    slug: 'mulgil', wip: true, title: 'HINTERLAND',
     accent: '#a8e08c', tint: '#16291c',
     src: join(ROOT, 'tools/src/mulgil-flow.jpg'), size: [1080, 1920],
     crop: { x: 40, y: 300, w: 1000 },
   },
+  {
+    // a frame of a sea battle from its web build (~/Source/cheolgak)
+    slug: 'ram-rivet', wip: true, title: 'RAM &amp; RIVET', pixel: true,
+    accent: '#e8a64a', tint: '#1c130e',
+    src: join(ROOT, 'tools/src/ram-rivet-battle.jpg'), size: [620, 930],
+    crop: { x: 0, y: 0, w: 620 },
+  },
 ];
-const TOTAL = String(POSTERS.length).padStart(2, '0');
+const TOTAL = String(POSTERS.filter((p) => !p.wip).length).padStart(2, '0');
 
 function html(p) {
   const s = W / p.crop.w; // source px -> poster px
@@ -63,7 +73,7 @@ function html(p) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>
   * { margin: 0; box-sizing: border-box; }
   html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: ${p.tint}; }
-  .art { position: absolute; ${img}; }
+  .art { position: absolute; ${img};${p.pixel ? ' image-rendering: pixelated;' : ''} }
   .grade { position: absolute; inset: 0;
     background:
       linear-gradient(to bottom, ${p.tint}cc 0%, ${p.tint}00 14%),
@@ -87,7 +97,7 @@ function html(p) {
   <img class="art" src="file://${p.src}">
   <div class="grade"></div>
   <div class="frame"></div>
-  <div class="top"><span><b>${p.no}</b> / ${TOTAL}</span><span>WEB</span></div>
+  <div class="top"><span>${p.wip ? '<b>WIP</b>' : `<b>${p.no}</b> / ${TOTAL}`}</span><span>WEB</span></div>
   <div class="bottom">
     <div class="rule"></div>
     <div class="row"><h1${p.title.length > 8 && p.native ? ' class="long"' : ''}>${p.title}${p.native ? `<small>${p.native}</small>` : ''}</h1><div class="play">PLAY</div></div>

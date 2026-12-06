@@ -1,6 +1,7 @@
 // Screenshots and input checks for the catalog page in headless Chrome.
 // Usage: node tools/shoot.mjs [outdir]   (default: shots/)
-// Phone 390x844 (touch slider: rest, mid-swipe, after), desktop 1440x900 (all five in a row),
+// Phone 390x844 (touch slider: rest, mid-swipe, after), desktop 1440x900 (every poster: the finished
+// games in a row, the works in progress below),
 // 360x640, 844x390 and 1024x1366, plus checks that every layout fits without scrolling, that a tap
 // or click opens the game and that the end of a drag does not.
 import { launch } from './chrome.mjs';
@@ -124,7 +125,8 @@ try {
   await ready();
   s = await state();
   check('desktop shows a row', s.layout === 'row', JSON.stringify(s));
-  await fits('desktop', 5);
+  const ALL = (readFileSync(join(ROOT, 'index.html'), 'utf8').match(/class="card/g) || []).length;   // every poster on the page
+  await fits('desktop', ALL);
   await save('desktop');
   b = await cardBox(1);
   await c.mouse('mouseMoved', b.x + b.w / 2, b.y + b.h / 2, 0);
@@ -136,7 +138,7 @@ try {
   check('desktop click opens Broadside', (await href()).endsWith('/broadside-play/'), await href());
 
   // ---------------- other sizes ----------------
-  for (const [w, h, name, layout, visible] of [[360, 640, 'phone-small', 'slide', 1], [844, 390, 'phone-landscape', 'row', 5], [1024, 1366, 'tablet-portrait', 'grid', 5]]) {
+  for (const [w, h, name, layout, visible] of [[360, 640, 'phone-small', 'slide', 1], [844, 390, 'phone-landscape', 'row', ALL], [1024, 1366, 'tablet-portrait', 'grid', ALL]]) {
     await c.viewport(w, h, { mobile: w < 1000, scale: 1 });
     await ready();
     check(`${name} uses ${layout}`, (await state()).layout === layout);
