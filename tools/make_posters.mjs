@@ -4,7 +4,7 @@
 // Source art lives in the sibling game repositories (SRC_ROOT, default ~/Source); Proto Dice has no
 // store/ folder, so it uses a battle frame, tools/src/proto-dice-play.jpg (see capture_proto_dice.mjs);
 // Ieumsae uses a city frame rendered by the game itself, tools/src/ieumsae-city.jpg (see ieumsae_city.gd).
-// The untitled water simulation (mulgil) uses a frame of its web page, tools/src/mulgil-flow.jpg: in the mulgil repo,
+// Hinterland, the water and village simulation (mulgil), uses a frame of its web page, tools/src/mulgil-flow.jpg: in the mulgil repo,
 // GPU=1 FILES=1 MOBILE=0 VW=540 VH=960 DSF=2 node tools/webshot.mjs "file://$PWD/index.html?seed=3&years=60&zoom=1.5&clean&look=natural&shot" <outdir>
 // (desktop grid 256; wait about 100 s for the 60 years to run before the shot; the clouds drift, so a few
 // shots some 25 s apart give a choice of where they stand)
@@ -48,7 +48,8 @@ const POSTERS = [
     crop: { x: 40, y: 250, w: 1000 },
   },
   {
-    slug: 'mulgil', no: '05', title: 'UNTITLED', native: '이름 미정',
+    // (no native name: 힌터랜드 only spells the title out)
+    slug: 'mulgil', no: '05', title: 'HINTERLAND',
     accent: '#a8e08c', tint: '#16291c',
     src: join(ROOT, 'tools/src/mulgil-flow.jpg'), size: [1080, 1920],
     crop: { x: 40, y: 300, w: 1000 },
@@ -76,6 +77,8 @@ function html(p) {
     letter-spacing: .05em; text-shadow: 0 4px 24px rgba(0,0,0,.55); white-space: nowrap; }
   h1 small { font: 500 40px/1 "Apple SD Gothic Neo", "Hiragino Mincho ProN", serif; letter-spacing: .1em;
     color: rgba(255,255,255,.72); margin-left: 18px; vertical-align: 10px; }
+  /* a long title puts its native name on a line of its own, so PLAY keeps its room */
+  h1.long small { display: block; margin: 14px 0 0 4px; }
   .rule { width: 84px; height: 4px; background: ${p.accent}; margin-bottom: 24px; border-radius: 2px; }
   .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
   .play { flex: none; margin-bottom: 6px; font: 700 20px/1 "Avenir Next", sans-serif; letter-spacing: .26em; color: ${p.accent};
@@ -87,7 +90,7 @@ function html(p) {
   <div class="top"><span><b>${p.no}</b> / ${TOTAL}</span><span>WEB</span></div>
   <div class="bottom">
     <div class="rule"></div>
-    <div class="row"><h1>${p.title}${p.native ? `<small>${p.native}</small>` : ''}</h1><div class="play">PLAY</div></div>
+    <div class="row"><h1${p.title.length > 8 && p.native ? ' class="long"' : ''}>${p.title}${p.native ? `<small>${p.native}</small>` : ''}</h1><div class="play">PLAY</div></div>
   </div>
   </body></html>`;
 }
