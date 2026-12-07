@@ -8,10 +8,10 @@
 // GPU=1 FILES=1 MOBILE=0 VW=540 VH=960 DSF=2 node tools/webshot.mjs "file://$PWD/index.html?seed=3&years=60&zoom=1.5&clean&look=natural&shot" <outdir>
 // (desktop grid 256; wait about 100 s for the 60 years to run before the shot; the clouds drift, so a few
 // shots some 25 s apart give a choice of where they stand)
-// Hollow Return, the sonar dive (simhae), uses a frame of its web page, tools/src/simhae-dive.jpg: a maze
-// dive at 142 m with a creature placed below the craft, two pings 1.7 s apart and the shot 0.25 s after the
-// second, through the simhae repo's tools/webshot.mjs at GPU=1 VW=540 VH=960 DSF=2 (the window.__dive hooks
-// stage it)
+// Hollow Return, the sonar dive (local folder ~/Source/projects/simhae), uses a frame of its web page,
+// tools/src/hollow-return-dive.jpg: a maze dive at 142 m with a creature placed below the craft, two pings
+// 1.7 s apart and the shot 0.25 s after the second, through that folder's tools/webshot.mjs at GPU=1 VW=540
+// VH=960 DSF=2 (the window.__dive hooks stage it)
 import { launch } from './chrome.mjs';
 import { writeFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -70,9 +70,9 @@ const POSTERS = [
   },
   {
     // a sonar ping in a cave maze, from its web page (~/Source/projects/simhae); no native name, by choice
-    slug: 'simhae', wip: true, title: 'HOLLOW RETURN',
+    slug: 'hollow-return', wip: true, title: 'HOLLOW RETURN',
     accent: '#ffb000', tint: '#140c04',
-    src: join(ROOT, 'tools/src/simhae-dive.jpg'), size: [1080, 1920],
+    src: join(ROOT, 'tools/src/hollow-return-dive.jpg'), size: [1080, 1920],
     crop: { x: 40, y: 260, w: 1000 },
   },
 ];
