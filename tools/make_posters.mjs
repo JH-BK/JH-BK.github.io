@@ -8,6 +8,10 @@
 // GPU=1 FILES=1 MOBILE=0 VW=540 VH=960 DSF=2 node tools/webshot.mjs "file://$PWD/index.html?seed=3&years=60&zoom=1.5&clean&look=natural&shot" <outdir>
 // (desktop grid 256; wait about 100 s for the 60 years to run before the shot; the clouds drift, so a few
 // shots some 25 s apart give a choice of where they stand)
+// Hollow Return, the sonar dive (simhae), uses a frame of its web page, tools/src/simhae-dive.jpg: a maze
+// dive at 142 m with a creature placed below the craft, two pings 1.7 s apart and the shot 0.25 s after the
+// second, through the simhae repo's tools/webshot.mjs at GPU=1 VW=540 VH=960 DSF=2 (the window.__dive hooks
+// stage it)
 import { launch } from './chrome.mjs';
 import { writeFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -64,8 +68,21 @@ const POSTERS = [
     src: join(ROOT, 'tools/src/ram-rivet-battle.jpg'), size: [620, 930],
     crop: { x: 0, y: 0, w: 620 },
   },
+  {
+    // a sonar ping in a cave maze, from its web page (~/Source/projects/simhae)
+    slug: 'simhae', wip: true, title: 'HOLLOW RETURN', native: '빈 반향',
+    accent: '#ffb000', tint: '#140c04',
+    src: join(ROOT, 'tools/src/simhae-dive.jpg'), size: [1080, 1920],
+    crop: { x: 40, y: 260, w: 1000 },
+  },
 ];
 const TOTAL = String(POSTERS.filter((p) => !p.wip).length).padStart(2, '0');
+
+// the title shrinks as it grows, so PLAY keeps its place beside it (an entity counts as one letter)
+function fontPx(title) {
+  const n = title.replace(/&[a-z]+;/g, '&').length;
+  return n > 11 ? 74 : n > 7 ? 84 : 96;
+}
 
 function html(p) {
   const s = W / p.crop.w; // source px -> poster px
@@ -83,7 +100,7 @@ function html(p) {
     font: 600 21px/1 "Avenir Next", "Helvetica Neue", sans-serif; letter-spacing: .32em; color: rgba(255,255,255,.78); }
   .top b { color: ${p.accent}; font-weight: 700; }
   .bottom { position: absolute; left: 56px; right: 56px; bottom: 62px; color: #fff; }
-  h1 { font: 700 ${p.title.length > 7 ? 84 : 96}px/0.95 "Avenir Next Condensed", "Avenir Next", sans-serif;
+  h1 { font: 700 ${fontPx(p.title)}px/0.95 "Avenir Next Condensed", "Avenir Next", sans-serif;
     letter-spacing: .05em; text-shadow: 0 4px 24px rgba(0,0,0,.55); white-space: nowrap; }
   h1 small { font: 500 40px/1 "Apple SD Gothic Neo", "Hiragino Mincho ProN", serif; letter-spacing: .1em;
     color: rgba(255,255,255,.72); margin-left: 18px; vertical-align: 10px; }

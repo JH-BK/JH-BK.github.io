@@ -61,22 +61,24 @@ body {
 .card img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .card a:focus-visible { outline: 2px solid #8fb8ff; outline-offset: 4px; }
 
-/* wide screens: the finished games in one row, the works in progress smaller in a row below */
+/* wide screens: the finished games in one row, the works in progress smaller in a row below.
+   The posters wrap like words: the label takes a whole line, so the works in progress start a line
+   of their own, however many there are. */
 .track {
   --layout: row; --label: 30px;
   --h: calc(100cqh - 2 * var(--pad) - var(--label) - 2 * 10px);   /* height left for the two rows */
-  display: grid; grid-template-columns: repeat(4, auto); justify-content: center; align-content: center;
+  --fh: min(var(--h) * 0.66, (100cqw - 2 * var(--pad) - 3 * var(--gap)) / 4 * 1.5);   /* a finished game's poster */
+  --wh: min(var(--h) * 0.34, (100cqw - 2 * var(--pad) - 3 * var(--gap)) / 4 * 0.82);   /* a work in progress */
+  display: flex; flex-wrap: wrap; justify-content: center; align-content: center; align-items: center;
   column-gap: var(--gap); row-gap: 10px; padding: 0 var(--pad);
 }
 .track .card a {
-  height: min(var(--h) * 0.66, (100cqw - 2 * var(--pad) - 3 * var(--gap)) / 4 * 1.5);
+  height: var(--fh);
   transition: transform .22s ease, box-shadow .22s ease;
 }
-.track .card.wip { grid-column: span 2; justify-self: end; }
-.track .card.wip ~ .card.wip { justify-self: start; }
-.track .card.wip a { height: min(var(--h) * 0.34, (100cqw - 2 * var(--pad) - 3 * var(--gap)) / 4 * 0.82); }
+.track .card.wip a { height: var(--wh); }
 .track .label {
-  grid-column: 1 / -1; height: var(--label); display: flex; align-items: center; gap: 14px;
+  flex: 0 0 100%; height: var(--label); display: flex; align-items: center; gap: 14px;
   font-size: 12px; letter-spacing: .3em; color: var(--dim);
 }
 .track .label::before, .track .label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to right, transparent, #3a3746, transparent); }
@@ -84,18 +86,22 @@ body {
   .track .card a:hover { transform: translateY(-6px); box-shadow: 0 26px 50px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.14); }
 }
 
-/* tall tablets: the finished games two by two, the works in progress below */
+/* tall tablets: the finished games two by two, the works in progress below in one row.
+   The side padding leaves room for exactly two finished posters a line (2px spare for rounding). */
 @media (max-aspect-ratio: 1/1) and (min-width: 700px) {
-  .track { --layout: grid; grid-template-columns: repeat(2, auto); }
-  .track .card a { height: min(var(--h) * 0.39, (100cqw - 2 * var(--pad) - var(--gap)) / 2 * 1.5); }
-  .track .card.wip { grid-column: auto; }
-  .track .card.wip a { height: min(var(--h) * 0.22, (100cqw - 2 * var(--pad) - var(--gap)) / 2 * 0.9); }
+  .track {
+    --layout: grid;
+    --h: calc(100cqh - 2 * var(--pad) - var(--label) - 3 * 10px);   /* three gaps: two rows, the label, the row below */
+    --fh: min(var(--h) * 0.39, (100cqw - 2 * var(--pad) - var(--gap)) / 2 * 1.5);
+    --wh: min(var(--h) * 0.22, var(--fh) / 1.5 - var(--gap) / 2);   /* three fit under two */
+    padding: 0 calc((100cqw - 2 * var(--fh) / 1.5 - var(--gap)) / 2 - 1px);
+  }
 }
 
 /* narrow screens: one poster at a time, slid sideways */
 @media (max-aspect-ratio: 1/1) and (max-width: 699px), (max-width: 599px) {
   .track {
-    --layout: slide; display: flex; gap: 0; padding: 0; justify-content: flex-start;
+    --layout: slide; display: flex; flex-wrap: nowrap; gap: 0; padding: 0; justify-content: flex-start; align-items: stretch;
     touch-action: pan-y; cursor: grab;
     transition: transform .25s ease;
   }
