@@ -69,8 +69,8 @@ const POSTERS = [
     crop: { x: 0, y: 0, w: 620 },
   },
   {
-    // a sonar ping in a cave maze, from its web page (~/Source/projects/simhae)
-    slug: 'simhae', wip: true, title: 'HOLLOW RETURN', native: '빈 반향',
+    // a sonar ping in a cave maze, from its web page (~/Source/projects/simhae); no native name, by choice
+    slug: 'simhae', wip: true, title: 'HOLLOW RETURN',
     accent: '#ffb000', tint: '#140c04',
     src: join(ROOT, 'tools/src/simhae-dive.jpg'), size: [1080, 1920],
     crop: { x: 40, y: 260, w: 1000 },
