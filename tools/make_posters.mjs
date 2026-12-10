@@ -1,6 +1,8 @@
 // Builds the catalog posters (2:3 portrait) from each game's store art.
 // Each poster is laid out in HTML/CSS, rendered by headless Chrome, then encoded to WebP with cwebp.
 // Usage: node tools/make_posters.mjs [--keep-png]
+// Also makes the link previews (Open Graph cards, 1200x630 JPEG): posters/og-<slug>.jpg for each game,
+// the poster beside its title, and posters/og-catalog.jpg with every poster in a row.
 // Source art lives in the sibling game repositories (SRC_ROOT, default ~/Source); Proto Dice has no
 // store/ folder, so it uses a battle frame, tools/src/proto-dice-play.jpg (see capture_proto_dice.mjs);
 // Ieumsae uses a city frame rendered by the game itself, tools/src/ieumsae-city.jpg (see ieumsae_city.gd).
@@ -122,6 +124,42 @@ function html(p) {
   </body></html>`;
 }
 
+const OG_W = 1200, OG_H = 630;
+const pngs = {};
+const ogStyle = (tint) => `* { margin: 0; box-sizing: border-box; }
+  html, body { width: ${OG_W}px; height: ${OG_H}px; overflow: hidden; background: ${tint}; color: #fff;
+    font-family: "Avenir Next", "Apple SD Gothic Neo", sans-serif; }`;
+function ogGame(p, png) {
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${ogStyle(p.tint)}
+  .bg { position: absolute; inset: -40px; background: url("file://${png}") center/cover; filter: blur(28px) brightness(.45); }
+  .poster { position: absolute; left: 64px; top: 45px; height: 540px; border-radius: 8px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+  .text { position: absolute; left: 470px; right: 64px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .tag { font: 600 22px/1 "Avenir Next", sans-serif; letter-spacing: .3em; color: ${p.accent}; }
+  h1 { font: 700 84px/0.95 "Avenir Next Condensed", "Avenir Next", sans-serif; letter-spacing: .04em; }
+  .sub { font: 500 28px/1.35 "Apple SD Gothic Neo", sans-serif; color: rgba(255,255,255,.8); }
+  .play { align-self: flex-start; font: 700 22px/1 "Avenir Next", sans-serif; letter-spacing: .26em; color: ${p.accent};
+    border: 2px solid ${p.accent}; padding: 14px 18px 13px 22px; border-radius: 4px; }
+  </style></head><body><div class="bg"></div><img class="poster" src="file://${png}">
+  <div class="text"><div class="tag">${p.wip ? 'WIP · ' : ''}WEB GAME</div><h1>${p.title}</h1>
+  <div class="sub">브라우저에서 바로 하는 게임<br>JH-BK</div><div class="play">PLAY</div></div></body></html>`;
+}
+function ogCatalog(list) {
+  const done = list.filter(([p]) => !p.wip), wip = list.filter(([p]) => p.wip);
+  const img = ([p, png]) => `<img src="file://${png}" class="${p.wip ? 'wip' : ''}">`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${ogStyle('#0d0c11')}
+  body { background: radial-gradient(90% 80% at 50% 40%, #22202c 0%, #121118 60%, #0a090d 100%); }
+  .head { position: absolute; top: 46px; left: 0; right: 0; text-align: center; font: 700 30px/1 "Avenir Next", sans-serif; letter-spacing: .32em; }
+  .head span { color: #8e8a9c; font: 500 26px/1 "Apple SD Gothic Neo", sans-serif; letter-spacing: .2em; margin-left: 14px; }
+  .row { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; justify-content: center; align-items: center; gap: 12px; padding-top: 10px; }
+  .row img { height: 262px; border-radius: 5px; box-shadow: 0 16px 36px rgba(0,0,0,.55); }
+  .row img.wip { height: 160px; }
+  .sep { width: 1px; height: 160px; background: #3a3746; margin: 0 2px; }
+  .foot { position: absolute; bottom: 40px; left: 0; right: 0; text-align: center; font: 500 24px/1 "Apple SD Gothic Neo", sans-serif; color: #8e8a9c; letter-spacing: .1em; }
+  </style></head><body><div class="head">JH-BK<span>게임</span></div>
+  <div class="row">${done.map(img).join('')}${wip.length ? '<div class="sep"></div>' + wip.map(img).join('') : ''}</div>
+  <div class="foot">브라우저에서 바로 하는 게임 ${done.length}편 · 작업 중 ${wip.length}편</div></body></html>`;
+}
+
 mkdirSync(OUT, { recursive: true });
 const tmpDir = join(ROOT, 'tools/.tmp');
 mkdirSync(tmpDir, { recursive: true });
@@ -138,7 +176,21 @@ try {
     const webp = join(OUT, `${p.slug}.webp`);
     execFileSync('cwebp', ['-quiet', '-q', '80', '-m', '6', '-sharp_yuv', png, '-o', webp]);
     console.log(`${p.slug}.webp  ${(statSync(webp).size / 1024).toFixed(0)} KB`);
+    pngs[p.slug] = png;
   }
+  // link previews: a game's poster beside its title; the catalog's, every poster in a row
+  await c.viewport(OG_W, OG_H);
+  const card = async (name, body) => {
+    const page = join(tmpDir, `og-${name}.html`);
+    writeFileSync(page, body);
+    await c.goto(`file://${page}`);
+    await c.eval('document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode())))');
+    const jpg = join(OUT, `og-${name}.jpg`);
+    writeFileSync(jpg, await c.shot('jpeg', 86));
+    console.log(`og-${name}.jpg  ${(statSync(jpg).size / 1024).toFixed(0)} KB`);
+  };
+  for (const p of POSTERS) await card(p.slug, ogGame(p, pngs[p.slug]));
+  await card('catalog', ogCatalog(POSTERS.map((p) => [p, pngs[p.slug]])));
 } finally {
   await c.close();
   rmSync(tmpDir, { recursive: true, force: true });

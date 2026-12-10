@@ -78,7 +78,7 @@ try {
   await c.touch('touchEnd', b.x + b.w * 0.35, midY);
   await c.sleep(450);
   check('phone swipe left shows the next poster', (await state()).index === 1);
-  check('phone drag end does not navigate', (await href()) === url);
+  check('phone drag end does not navigate', (await href()).split('#')[0] === url);   // (the address names the poster in view: #broadside)
   await save('phone-after');
   await touchDrag(b.x + b.w * 0.2, midY, b.x + b.w * 0.8, 300);
   await c.sleep(450);
@@ -107,7 +107,7 @@ try {
   b = await cardBox(0);
   await mouseDrag(b.x + b.w * 0.8, midY, b.x + b.w * 0.3, 300);
   await c.sleep(450);
-  check('mouse drag slides without opening the game', (await state()).index === 1 && (await href()) === url, await href());
+  check('mouse drag slides without opening the game', (await state()).index === 1 && (await href()).split('#')[0] === url, await href());
 
   // reduced motion: no slide animation, swipe still works
   await c.viewport(390, 844, { mobile: true, scale: 2 });

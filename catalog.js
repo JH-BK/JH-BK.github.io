@@ -25,7 +25,10 @@
     index = Math.max(0, Math.min(cards.length - 1, i));
     place();
     update();
+    // the address names the poster in view (one at a time), so it can be shared: /#zanshin
+    if (sliding() && started) history.replaceState(null, '', '#' + cards[index].id);
   }
+  let started = false;
 
   function update() {
     const slide = sliding();
@@ -107,7 +110,21 @@
 
   // keep the same poster in view when the layout changes
   addEventListener('resize', () => { place(); update(); });
-  go(0);
+  // a link to one game (https://jh-bk.github.io/#zanshin) opens with its poster in view: slid to it
+  // on a phone, given focus and a mark where every poster shows at once
+  const fromHash = () => {
+    const at = cards.findIndex((c) => '#' + c.id === location.hash);
+    if (at < 0) return 0;
+    if (!sliding()) { cards[at].classList.add('picked'); cards[at].querySelector('a').focus({ preventScroll: true }); }
+    return at;
+  };
+  go(fromHash());
+  started = true;
+  addEventListener('hashchange', () => go(fromHash()));
+  // a poster opened counts as an event, by game (GoatCounter, when it has loaded)
+  cards.forEach((c) => c.querySelector('a').addEventListener('click', () => {
+    if (!suppressClick && window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'open/' + c.id, title: c.querySelector('img').alt, event: true });
+  }));
 
   window.__catalog = { state: () => ({ layout: layout(), index }) }; // read by tools/shoot.mjs
 })();
